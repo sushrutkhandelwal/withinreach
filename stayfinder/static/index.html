@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stayfinder: cheap, reliable Airbnbs within a drive</title>
+<meta name="description" content="Compare Airbnbs across every town within a drive-time limit.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><h1>Stayfinder</h1><p class="bar-note" id="bar-note">Cheap, reliable Airbnbs within a drive</p></header>
+
+<form class="search" id="form" novalidate>
+  <div class="fields">
+    <label class="field wide">Start from
+      <input name="origin" type="text" value="Noida" required autocomplete="off" maxlength="200"></label>
+    <fieldset class="field pair"><legend>Drive, in hours</legend>
+      <input name="min_hours" type="number" value="1" min="0" max="12" step="0.25" inputmode="decimal" aria-label="Shortest drive in hours">
+      <span>to</span>
+      <input name="max_hours" type="number" value="3" min="0.5" max="12" step="0.25" inputmode="decimal" aria-label="Longest drive in hours"></fieldset>
+    <label class="field">Dates
+      <select name="mode"><option value="exact">Exact dates</option><option value="flexible">Flexible</option></select></label>
+    <label class="field"><span id="start-label">Check in</span><input name="start" type="date" required></label>
+    <label class="field"><span id="end-label">Check out</span><input name="end" type="date" required></label>
+    <label class="field small" data-flex>Nights
+      <input name="nights" type="number" value="2" min="1" max="28" inputmode="numeric"></label>
+    <label class="check" data-flex><input name="weekends" type="checkbox" checked>Friday check-in only</label>
+    <label class="field small">Adults
+      <input name="adults" type="number" value="2" min="1" max="16" inputmode="numeric"></label>
+    <label class="field small">Children
+      <input name="children" type="number" value="0" min="0" max="15" inputmode="numeric"></label>
+    <label class="field">Place
+      <select name="place_type"><option value="Entire home/apt">Entire place</option><option value="Private room">Private room</option><option value="">Any</option></select></label>
+    <label class="field">Most per night, ₹
+      <input name="max_price" type="number" min="0" step="100" placeholder="No limit" inputmode="numeric"></label>
+  </div>
+  <details class="more">
+    <summary>Reliability and scan settings</summary>
+    <div class="fields">
+      <label class="field">Lowest rating
+        <input name="min_rating" type="number" value="4.7" min="0" max="5" step="0.1" inputmode="decimal" data-live></label>
+      <label class="field">Fewest reviews
+        <input name="min_reviews" type="number" value="20" min="0" step="5" inputmode="numeric" data-live></label>
+      <label class="field">Reviews to read for
+        <select name="review_checks"><option value="0">No listings</option><option value="25" selected>Top 25 listings</option><option value="60">Top 60 listings</option></select></label>
+      <label class="field">Traffic allowance, %
+        <input name="traffic_pct" type="number" value="15" min="0" max="100" step="5" inputmode="numeric"></label>
+      <label class="field">Most Airbnb requests
+        <input name="max_requests" type="number" value="250" min="10" max="600" step="10" inputmode="numeric"></label>
+      <label class="check"><input name="free_cancel_only" type="checkbox">Free cancellation only</label>
+    </div>
+    <p class="help">Rating and review limits also filter the results below as you change them. Drive times come from a map without live traffic, so the allowance is added on top.</p>
+  </details>
+  <div class="actions">
+    <button class="primary" type="submit" id="go">Search the area</button>
+    <button type="button" id="stop" hidden>Stop and keep what’s found</button>
+    <p class="form-error" id="form-error" role="alert"></p>
+  </div>
+</form>
+
+<section class="progress" id="progress" hidden aria-live="polite">
+  <p><strong id="step">Starting</strong> <span id="count" class="num"></span></p>
+  <progress id="meter"></progress>
+</section>
+
+<main class="work">
+  <div class="results">
+    <section class="empty" id="empty">
+      <h2>Nothing searched yet</h2>
+      <p>Pick your dates and search. Every town in range gets compared on price, drive time and how far you can trust the listing.</p>
+    </section>
+    <div id="full" hidden>
+      <ul class="warnings" id="warnings"></ul>
+      <section>
+        <div class="head"><h2>Towns</h2><button type="button" id="all-towns" hidden>Show all towns</button></div>
+        <div class="scroll"><table id="towns">
+          <thead><tr><th scope="col">Town</th><th scope="col">Drive</th><th scope="col">Good places</th><th scope="col">Cheapest per night</th><th scope="col">Typical per night</th></tr></thead>
+          <tbody></tbody></table></div>
+        <button type="button" id="more-towns" hidden></button>
+      </section>
+      <section>
+        <div class="head"><h2 id="list-title">Places</h2>
+          <label class="sort">Sort by <select id="sort">
+            <option value="value">Best value</option><option value="price">Cheapest</option>
+            <option value="trust">Most reliable</option><option value="drive">Shortest drive</option></select></label></div>
+        <p class="help" id="sort-help"></p>
+        <ol class="list" id="list"></ol>
+        <button type="button" id="more-list" hidden>Show more places</button>
+      </section>
+    </div>
+  </div>
+  <div class="map-wrap"><div id="map" role="region" aria-label="Map of places"></div></div>
+</main>
+<noscript><p class="form-error">This tool needs JavaScript.</p></noscript>
+<script src="vendor/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
