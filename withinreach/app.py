@@ -85,7 +85,7 @@ class ScanRequest(BaseModel):
 
 
 def create_app(cache: Cache | None = None, airbnb_factory=None, geo: Geo | None = None) -> FastAPI:
-    app = FastAPI(title="Stayfinder")
+    app = FastAPI(title="Within Reach")
     # Refuse other hostnames, so a website you visit can't reach this server through DNS tricks.
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
     cache = cache or Cache()
@@ -165,7 +165,7 @@ def main():
     args = parser.parse_args()
     port = free_port(args.port)
     url = f"http://127.0.0.1:{port}"
-    print(f"Stayfinder is running at {url} (press Ctrl+C to stop)", flush=True)
+    print(f"Within Reach is running at {url} (press Ctrl+C to stop)", flush=True)
     if not args.no_browser:
         threading.Timer(1, webbrowser.open, [url]).start()
     uvicorn.run(create_app(), host="127.0.0.1", port=port, log_level="warning")

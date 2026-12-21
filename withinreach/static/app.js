@@ -80,7 +80,7 @@ function payload() {
 }
 async function call(url, options) {
   let r;
-  try { r = await fetch(url, options); } catch { throw new Error("Stayfinder isn’t running. Start it again from the terminal."); }
+  try { r = await fetch(url, options); } catch { throw new Error("Within Reach isn’t running. Start it again from the terminal."); }
   const body = await r.json().catch(() => ({}));
   if (!r.ok) {
     const d = body.detail;

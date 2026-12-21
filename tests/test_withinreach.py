@@ -6,13 +6,13 @@ from datetime import date, timedelta
 import pytest
 from fastapi.testclient import TestClient
 
-from stayfinder import airbnb as airbnb_module
-from stayfinder.airbnb import Airbnb, AirbnbError, Blocked, parse_listing
-from stayfinder.app import ScanRequest, create_app, free_port
-from stayfinder.cache import Cache
-from stayfinder.geo import haversine_km, parse_latlng, snap
-from stayfinder.scan import MAX_DATES, Scan, flexible_dates
-from stayfinder.score import reliability, scan_reviews
+from withinreach import airbnb as airbnb_module
+from withinreach.airbnb import Airbnb, AirbnbError, Blocked, parse_listing
+from withinreach.app import ScanRequest, create_app, free_port
+from withinreach.cache import Cache
+from withinreach.geo import haversine_km, parse_latlng, snap
+from withinreach.scan import MAX_DATES, Scan, flexible_dates
+from withinreach.score import reliability, scan_reviews
 
 NOIDA = (28.57, 77.33)
 

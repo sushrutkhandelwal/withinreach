@@ -10,7 +10,7 @@ from .cache import Cache
 
 NOMINATIM = "https://nominatim.openstreetmap.org/search"
 OSRM = "https://router.project-osrm.org/table/v1/driving/"
-UA = {"User-Agent": "stayfinder-local/0.1"}
+UA = {"User-Agent": "withinreach-local/0.1"}
 OSRM_BATCH = 99  # the public server accepts 100 coordinates per call, one is the origin
 CRUISE_KMH = 90  # upper bound on straight-line speed, used only to size the search box
 
