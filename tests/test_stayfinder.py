@@ -188,6 +188,22 @@ def test_drive_limits_are_enforced():
     assert [r["id"] for r in run_scan(fake).result["listings"]] == ["2"]
 
 
+@pytest.mark.parametrize("meals", [True, False])
+def test_meals_option_reaches_every_search(meals):
+    class Recording(FakeAirbnb):
+        def search(self, *a, breakfast, **kw):
+            seen.add(breakfast)
+            return super().search(*a, **kw)
+
+    seen = set()
+    start = date.today() + timedelta(days=30)
+    run_scan(
+        Recording([place(1, 27.6, 77.6)]), meals=meals, mode="flexible", weekends=False,
+        from_date=start, to_date=start + timedelta(days=4),
+    )
+    assert seen == {meals}
+
+
 def test_crowded_areas_are_split_until_everything_is_found():
     places = [place(i, 27.5 + (i % 30) / 100, 77.5 + (i // 30) / 100) for i in range(900)]
     assert len(run_scan(FakeAirbnb(places)).result["listings"]) == 900
@@ -264,6 +280,19 @@ def test_client_refreshes_stale_query_id_once_and_caches(monkeypatch):
     for _ in range(2):
         assert len(client.search((27, 77, 28, 78), "2027-01-15", "2027-01-17")["listings"]) == 1
     assert client.requests == 2
+
+
+def test_meals_option_asks_airbnb_for_breakfast_and_is_saved_separately(monkeypatch):
+    client, asked = make_client(monkeypatch), []
+
+    def respond(*a):
+        asked.append(a[13])
+        return {"data": {"presentation": {"staysSearch": {"results": {"searchResults": []}}}}}
+
+    monkeypatch.setattr(airbnb_module.search, "get", respond)
+    for breakfast in (False, True, True):
+        client.search((27, 77, 28, 78), "2027-01-15", "2027-01-17", breakfast=breakfast)
+    assert asked == [[], [16]]
 
 
 def test_client_reports_a_changed_format(monkeypatch):

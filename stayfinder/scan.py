@@ -86,7 +86,8 @@ class Scan:
         p = self.p
         found = self.airbnb.search(
             box, *dates, adults=p["adults"], children=p["children"], price_max=price_max,
-            place_type=p["place_type"], free_cancel=p["free_cancel_only"], page=page, cursor=cursor,
+            place_type=p["place_type"], free_cancel=p["free_cancel_only"],
+            breakfast=p["meals"], page=page, cursor=cursor,
         )
         for row in found["listings"]:
             known = self.listings.setdefault(row["id"], {**row, "prices": {}})

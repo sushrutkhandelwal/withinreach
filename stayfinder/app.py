@@ -33,6 +33,7 @@ class ScanRequest(BaseModel):
     max_price: int = Field(0, ge=0)  # per night, 0 = no limit
     place_type: Literal["", "Entire home/apt", "Private room"] = "Entire home/apt"
     free_cancel_only: bool = False
+    meals: bool = False  # only places where the host says breakfast is provided
     min_rating: float = Field(4.7, ge=0, le=5)
     min_reviews: int = Field(20, ge=0)
     review_checks: int = Field(25, ge=0, le=60)

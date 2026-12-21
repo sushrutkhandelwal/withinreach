@@ -73,7 +73,7 @@ function payload() {
     adults: num("adults"), children: num("children"), max_price: num("max_price"),
     min_rating: num("min_rating"), min_reviews: num("min_reviews"),
     review_checks: num("review_checks"), max_requests: num("max_requests"),
-    free_cancel_only: f.free_cancel_only.checked, nights: num("nights"), weekends: f.weekends.checked,
+    free_cancel_only: f.free_cancel_only.checked, meals: f.meals.checked, nights: num("nights"), weekends: f.weekends.checked,
     ...(flex ? { from_date: f.start.value || null, to_date: f.end.value || null }
              : { check_in: f.start.value || null, check_out: f.end.value || null }),
   };
@@ -219,6 +219,7 @@ function placeRow(r, p) {
   const link = { href: bookingUrl(r, p), target: "_blank", rel: "noopener noreferrer" };
   const tags = r.badges.filter((b) => BADGES[b]).map((b) => el("li", { className: "tag in" }, BADGES[b]));
   tags.push(el("li", { className: r.free_cancel ? "tag in" : "tag" }, r.free_cancel ? "Free cancellation" : "No free cancellation"));
+  if (p.meals) tags.push(el("li", { className: "tag in" }, "Breakfast provided, may cost extra"));
   if (checked && checked.checked) {
     const n = checked.unhappy;
     tags.push(el("li", { className: n ? "tag" : "tag in" }, `${n || "No"} ${n === 1 ? "complaint" : "complaints"} in ${checked.checked} recent reviews`));

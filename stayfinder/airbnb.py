@@ -19,6 +19,7 @@ from .cache import Cache
 PAGE_CAP = 7  # Airbnb never lists more than 7 pages (280 listings) for one map area
 SEARCH_TTL = 12 * 3600
 REVIEWS_TTL = 7 * 86400
+BREAKFAST = 16  # Airbnb's amenity number for "Breakfast is provided", the only meal hosts can tick
 
 
 class Blocked(RuntimeError):
@@ -139,11 +140,13 @@ class Airbnb:
                 time.sleep(3 * failures)
 
     def search(self, box, check_in, check_out, *, adults=2, children=0, price_max=0,
-               place_type="", free_cancel=False, page=0, cursor="") -> dict:
+               place_type="", free_cancel=False, breakfast=False, page=0, cursor="") -> dict:
         """One page of results for box=(south, west, north, east). price_max is per night."""
         south, west, north, east = (round(v, 5) for v in box)
         query = [south, west, north, east, check_in, check_out, adults, children, price_max,
                  place_type, free_cancel, self.currency, page]
+        if breakfast:  # added only when set, so searches saved before this option still count
+            query.append("breakfast")
         key = "search:" + hashlib.sha1(json.dumps(query).encode()).hexdigest()
         hit = self.cache.get(key, SEARCH_TTL)
         if hit:
@@ -152,7 +155,7 @@ class Airbnb:
         def fetch():
             raw = search.get(
                 self._key, cursor, check_in, check_out, north, east, south, west, 11,
-                self.currency, place_type, 0, price_max, [], free_cancel, adults, children,
+                self.currency, place_type, 0, price_max, [BREAKFAST] if breakfast else [], free_cancel, adults, children,
                 0, 0, 0, 0, "en", "", self._hash,
             )
             try:
